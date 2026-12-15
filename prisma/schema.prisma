@@ -1,0 +1,132 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RolUsuario {
+  ADMIN
+  AGENTE
+  EMPLEADO
+}
+
+enum EstadoTicket {
+  ABIERTO
+  EN_PROCESO
+  RESUELTO
+  CERRADO
+}
+
+enum Prioridad {
+  BAJA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+enum TipoNotificacion {
+  TICKET_CREADO
+  TICKET_ASIGNADO
+  ESTADO_CAMBIADO
+  NUEVO_COMENTARIO
+}
+
+model Usuario {
+  id           String    @id @default(uuid()) @db.Uuid
+  nombre       String
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  rol          RolUsuario @default(EMPLEADO)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  ticketsCreados    Ticket[]       @relation("TicketCreador")
+  ticketsAsignados  Ticket[]       @relation("TicketAgente")
+  comentarios       Comentario[]
+  notificaciones    Notificacion[]
+
+  @@map("usuarios")
+}
+
+model Categoria {
+  id          String  @id @default(uuid()) @db.Uuid
+  nombre      String  @unique
+  descripcion String?
+  activa      Boolean @default(true)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tickets Ticket[]
+
+  @@map("categorias")
+}
+
+model Ticket {
+  id          String       @id @default(uuid()) @db.Uuid
+  titulo      String
+  descripcion String       @db.Text
+  estado      EstadoTicket @default(ABIERTO)
+  prioridad   Prioridad    @default(MEDIA)
+
+  categoriaId String @map("categoria_id") @db.Uuid
+  creadorId   String @map("creador_id") @db.Uuid
+  agenteId    String? @map("agente_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  categoria Categoria @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  creador   Usuario   @relation("TicketCreador", fields: [creadorId], references: [id], onDelete: Restrict)
+  agente    Usuario?  @relation("TicketAgente", fields: [agenteId], references: [id], onDelete: SetNull)
+
+  comentarios    Comentario[]
+  notificaciones Notificacion[]
+
+  @@index([categoriaId])
+  @@index([creadorId])
+  @@index([agenteId])
+  @@index([estado])
+  @@map("tickets")
+}
+
+model Comentario {
+  id      String @id @default(uuid()) @db.Uuid
+  texto   String @db.Text
+
+  ticketId String @map("ticket_id") @db.Uuid
+  autorId  String @map("autor_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ticket Ticket  @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  autor  Usuario @relation(fields: [autorId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId, createdAt])
+  @@index([autorId])
+  @@map("comentarios")
+}
+
+model Notificacion {
+  id      String           @id @default(uuid()) @db.Uuid
+  mensaje String           @db.Text
+  tipo    TipoNotificacion
+  leida   Boolean          @default(false)
+
+  usuarioId String @map("usuario_id") @db.Uuid
+  ticketId  String @map("ticket_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  ticket  Ticket  @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+
+  @@index([usuarioId, leida, createdAt])
+  @@index([ticketId])
+  @@map("notificaciones")
+}

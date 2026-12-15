@@ -11,6 +11,7 @@ coverage/
 .env
 .env.*
 !.env.example
+/generated/
 
 # Logs
 *.log
@@ -29,3 +30,13 @@ pnpm-debug.log*
 # Sistema operativo
 .DS_Store
 Thumbs.db
+/generated/prisma
+
+# Herramientas de asistentes de IA
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+
+# Cliente Prisma generado
+/generated/
