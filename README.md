@@ -57,3 +57,30 @@ Cada módulo tendrá su propio:
 - Module
 - Controller
 - Service
+
+## Autenticación y perfil
+
+| Método y ruta | Auth | Descripción |
+|---|---|---|
+| `POST /auth/register` | No | Registra un usuario (nace con rol `EMPLEADO`). El correo duplicado responde `409`. |
+| `POST /auth/login` | No | Devuelve un JWT. Credenciales inválidas responden `401` genérico. |
+| `GET /users/me` | Sí (JWT) | Devuelve los datos del usuario autenticado, incluido su `rol`. Sin token o con token inválido responde `401`. Nunca incluye la contraseña ni su hash. |
+
+Ejemplo de perfil:
+
+```bash
+curl -H "Authorization: Bearer <TU_TOKEN>" http://localhost:3000/users/me
+```
+
+```json
+{
+  "id": "uuid-del-usuario",
+  "nombre": "María",
+  "email": "maria@ejemplo.com",
+  "rol": "EMPLEADO",
+  "createdAt": "2026-12-15T00:00:00.000Z",
+  "updatedAt": "2026-12-15T00:00:00.000Z"
+}
+```
+
+Requiere `JWT_SECRET` definida en `.env` (ver `.env.example`).
