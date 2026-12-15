@@ -40,3 +40,4 @@ skills-lock.json
 
 # Cliente Prisma generado
 /generated/
+/src/generated/
