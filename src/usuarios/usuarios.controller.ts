@@ -13,6 +13,8 @@ import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { CreateUsuarioDto } from './dto/create-usuario.dto.js';
+import { ParseEnumPipe } from '@nestjs/common';
+import { RolUsuario } from '../generated/prisma/enums.js';
 
 @ApiTags('Usuarios')
 @ApiBearerAuth()
@@ -40,5 +42,12 @@ export class UsuariosController {
   @ApiOperation({ summary: 'Obtener un usuario por id' })
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.usuariosService.findOne(id);
+  }
+
+  @Get('rol/:rol')
+  @Roles('ADMIN', 'AGENTE')
+  @ApiOperation({ summary: 'Listar usuarios por rol (ADMIN o AGENTE)' })
+  findByRol(@Param('rol', new ParseEnumPipe(RolUsuario)) rol: RolUsuario) {
+    return this.usuariosService.findByRol(rol);
   }
 }

@@ -6,6 +6,7 @@ import {
 import { hash } from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateUsuarioDto } from './dto/create-usuario.dto.js';
+import { RolUsuario } from '../generated/prisma/enums.js';
 
 @Injectable()
 export class UsuariosService {
@@ -60,5 +61,13 @@ export class UsuariosService {
 
   async findByEmailConPassword(email: string) {
     return this.prisma.usuario.findUnique({ where: { email } });
+  }
+
+  async findByRol(rol: RolUsuario) {
+    return this.prisma.usuario.findMany({
+      where: { rol },
+      select: this.selectPublico,
+      orderBy: { createdAt: 'desc' },
+    });
   }
 }
