@@ -1,18 +1,23 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { MailService } from './mail.service.js';
 import { TipoNotificacion } from '../generated/prisma/enums.js';
 
 @Injectable()
 export class NotificacionesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mail: MailService,
+  ) {}
 
-  crear(params: {
+  // Guarda en BD Y manda el correo
+  async crear(params: {
     usuarioId: string;
     ticketId: string;
     tipo: TipoNotificacion;
     mensaje: string;
   }) {
-    return this.prisma.notificacion.create({
+    const notificacion = await this.prisma.notificacion.create({
       data: {
         usuarioId: params.usuarioId,
         ticketId: params.ticketId,
@@ -20,6 +25,19 @@ export class NotificacionesService {
         mensaje: params.mensaje,
       },
     });
+
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id: params.usuarioId },
+      select: { email: true, nombre: true },
+    });
+    if (usuario) {
+      await this.mail.enviar(
+        usuario.email,
+        'Notificación del Help Desk',
+        `Hola ${usuario.nombre}, ${params.mensaje}`,
+      );
+    }
+    return notificacion;
   }
 
   listarMias(usuarioId: string) {
