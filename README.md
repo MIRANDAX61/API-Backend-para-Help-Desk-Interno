@@ -1,4 +1,3 @@
-
 # Help Desk API
 
 API REST para la gestión de incidencias y solicitudes internas de una organización.
@@ -17,13 +16,13 @@ API REST para la gestión de incidencias y solicitudes internas de una organizac
 
 ## Convención de ramas
 
-| Prefijo | Uso | Ejemplo |
-|---|---|---|
-| feature/ | Nueva funcionalidad | feature/auth-jwt |
-| fix/ | Corrección de errores | fix/tickets-status |
-| docs/ | Documentación | docs/readme |
-| test/ | Pruebas | test/comments |
-| chore/ | Configuración y mantenimiento | chore/project-setup |
+| Prefijo  | Uso                           | Ejemplo             |
+| -------- | ----------------------------- | ------------------- |
+| feature/ | Nueva funcionalidad           | feature/auth-jwt    |
+| fix/     | Corrección de errores         | fix/tickets-status  |
+| docs/    | Documentación                 | docs/readme         |
+| test/    | Pruebas                       | test/comments       |
+| chore/   | Configuración y mantenimiento | chore/project-setup |
 
 ## Convención de commits
 
@@ -57,3 +56,12 @@ Cada módulo tendrá su propio:
 - Module
 - Controller
 - Service
+
+## Canal de notificaciones
+
+Elegimos **correo electrónico (Nodemailer)** como canal de notificaciones porque
+es el medio que el usuario ya revisa a diario, no requiere que tenga la app
+abierta (a diferencia de WebSockets) y es sencillo de integrar. Las
+notificaciones también se guardan en la base de datos para poder consultarlas
+desde la API. Las credenciales SMTP se configuran mediante variables de entorno
+(`MAIL_HOST`, `MAIL_USER`, `MAIL_PASS`, etc.).
