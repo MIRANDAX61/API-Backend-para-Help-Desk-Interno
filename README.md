@@ -1,4 +1,3 @@
-
 # Help Desk API
 
 API REST para la gestión de incidencias y solicitudes internas de una organización.
@@ -17,13 +16,13 @@ API REST para la gestión de incidencias y solicitudes internas de una organizac
 
 ## Convención de ramas
 
-| Prefijo | Uso | Ejemplo |
-|---|---|---|
-| feature/ | Nueva funcionalidad | feature/auth-jwt |
-| fix/ | Corrección de errores | fix/tickets-status |
-| docs/ | Documentación | docs/readme |
-| test/ | Pruebas | test/comments |
-| chore/ | Configuración y mantenimiento | chore/project-setup |
+| Prefijo  | Uso                           | Ejemplo             |
+| -------- | ----------------------------- | ------------------- |
+| feature/ | Nueva funcionalidad           | feature/auth-jwt    |
+| fix/     | Corrección de errores         | fix/tickets-status  |
+| docs/    | Documentación                 | docs/readme         |
+| test/    | Pruebas                       | test/comments       |
+| chore/   | Configuración y mantenimiento | chore/project-setup |
 
 ## Convención de commits
 
@@ -58,18 +57,11 @@ Cada módulo tendrá su propio:
 - Controller
 - Service
 
-## Tickets: visibilidad por rol
+## Canal de notificaciones
 
-| Método y ruta | Roles | Descripción |
-|---|---|---|
-| `POST /tickets` | Todos | Crea un ticket; el creador se toma del JWT |
-| `GET /tickets/mis` | Todos | Lista solo los tickets creados por el usuario autenticado |
-| `GET /tickets` | Todos | `EMPLEADO`: solo sus tickets. `ADMIN` y `AGENTE`: todos los tickets |
-| `GET /tickets/:id` | Todos | `ADMIN` y `AGENTE`: cualquiera. `EMPLEADO`: solo si es suyo (`404` si es de otra persona) |
-| `PATCH /tickets/:id/estado` | `ADMIN`, `AGENTE` | Cambia el estado del ticket |
-| `PATCH /tickets/:id/asignar` | `ADMIN`, `AGENTE` | Asigna el ticket a un agente |
-
-La regla de visibilidad se aplica en el servidor usando el `id` y el `rol` del
-usuario autenticado (tomados del JWT); no depende de ningún filtro enviado por
-la URL. Cada ticket incluye `categoria`, `creador` y `agente` (o `null` si
-todavía no está asignado).
+Elegimos **correo electrónico (Nodemailer)** como canal de notificaciones porque
+es el medio que el usuario ya revisa a diario, no requiere que tenga la app
+abierta (a diferencia de WebSockets) y es sencillo de integrar. Las
+notificaciones también se guardan en la base de datos para poder consultarlas
+desde la API. Las credenciales SMTP se configuran mediante variables de entorno
+(`MAIL_HOST`, `MAIL_USER`, `MAIL_PASS`, etc.).

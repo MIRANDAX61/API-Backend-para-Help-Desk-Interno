@@ -1,4 +1,3 @@
-
 import { Test, TestingModule } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { CategoriasController } from './categorias.controller.js';
@@ -19,6 +18,9 @@ describe('CategoriasController', () => {
   const categoriasServiceMock = {
     findAll: vi.fn(),
     findOne: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -61,6 +63,46 @@ describe('CategoriasController', () => {
 
     expect(resultado).toEqual(categoriaEjemplo);
     expect(categoriasServiceMock.findOne).toHaveBeenCalledWith(
+      categoriaEjemplo.id,
+    );
+  });
+
+  it('debería crear una categoría', async () => {
+    const dto = { nombre: 'Redes' };
+    categoriasServiceMock.create.mockResolvedValue({
+      ...categoriaEjemplo,
+      ...dto,
+    });
+
+    const resultado = await controller.create(dto);
+
+    expect(resultado.nombre).toBe('Redes');
+    expect(categoriasServiceMock.create).toHaveBeenCalledWith(dto);
+  });
+
+  it('debería actualizar una categoría', async () => {
+    const dto = { nombre: 'Equipos' };
+    categoriasServiceMock.update.mockResolvedValue({
+      ...categoriaEjemplo,
+      ...dto,
+    });
+
+    const resultado = await controller.update(categoriaEjemplo.id, dto);
+
+    expect(resultado.nombre).toBe('Equipos');
+    expect(categoriasServiceMock.update).toHaveBeenCalledWith(
+      categoriaEjemplo.id,
+      dto,
+    );
+  });
+
+  it('debería eliminar una categoría', async () => {
+    categoriasServiceMock.remove.mockResolvedValue(categoriaEjemplo);
+
+    const resultado = await controller.remove(categoriaEjemplo.id);
+
+    expect(resultado).toEqual(categoriaEjemplo);
+    expect(categoriasServiceMock.remove).toHaveBeenCalledWith(
       categoriaEjemplo.id,
     );
   });
