@@ -4,12 +4,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { NotificacionesService } from '../notificaciones/notificaciones.service.js';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
 import { EstadoTicket } from '../generated/prisma/enums.js';
 
 @Injectable()
 export class TicketsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificaciones: NotificacionesService, // 👈 nuevo
+  ) {}
 
   private readonly include = {
     categoria: { select: { id: true, nombre: true } },
@@ -23,7 +27,7 @@ export class TicketsService {
     });
     if (!categoria) throw new NotFoundException('La categoría no existe');
 
-    return this.prisma.ticket.create({
+    const ticket = await this.prisma.ticket.create({
       data: {
         titulo: dto.titulo,
         descripcion: dto.descripcion,
@@ -33,6 +37,16 @@ export class TicketsService {
       },
       include: this.include,
     });
+
+    // 🔔 avisa al creador que su ticket se creó
+    await this.notificaciones.crear({
+      usuarioId: creadorId,
+      ticketId: ticket.id,
+      tipo: 'TICKET_CREADO',
+      mensaje: `Tu ticket "${ticket.titulo}" fue creado.`,
+    });
+
+    return ticket;
   }
 
   findAll() {
@@ -61,11 +75,21 @@ export class TicketsService {
 
   async cambiarEstado(id: string, estado: EstadoTicket) {
     await this.findOne(id);
-    return this.prisma.ticket.update({
+    const ticket = await this.prisma.ticket.update({
       where: { id },
       data: { estado },
       include: this.include,
     });
+
+    // 🔔 avisa al creador que cambió el estado
+    await this.notificaciones.crear({
+      usuarioId: ticket.creadorId,
+      ticketId: ticket.id,
+      tipo: 'ESTADO_CAMBIADO',
+      mensaje: `El estado de tu ticket "${ticket.titulo}" cambió a ${estado}.`,
+    });
+
+    return ticket;
   }
 
   async asignarAgente(id: string, agenteId: string) {
@@ -79,10 +103,21 @@ export class TicketsService {
         'Solo se puede asignar a un usuario AGENTE',
       );
     }
-    return this.prisma.ticket.update({
+
+    const ticket = await this.prisma.ticket.update({
       where: { id },
       data: { agenteId },
       include: this.include,
     });
+
+    // 🔔 avisa al agente que le asignaron el ticket
+    await this.notificaciones.crear({
+      usuarioId: agenteId,
+      ticketId: ticket.id,
+      tipo: 'TICKET_ASIGNADO',
+      mensaje: `Te asignaron el ticket "${ticket.titulo}".`,
+    });
+
+    return ticket;
   }
 }
