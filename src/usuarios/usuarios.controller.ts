@@ -13,6 +13,7 @@ import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { CreateUsuarioDto } from './dto/create-usuario.dto.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 
 @ApiTags('Usuarios')
 @ApiBearerAuth()
@@ -33,6 +34,13 @@ export class UsuariosController {
   @ApiOperation({ summary: 'Listar todos los usuarios' })
   findAll() {
     return this.usuariosService.findAll();
+  }
+
+  @Get('me')
+  @Roles('ADMIN', 'AGENTE', 'EMPLEADO')
+  @ApiOperation({ summary: 'Consultar mi perfil' })
+  findMe(@CurrentUser() usuario: { id: string }) {
+    return this.usuariosService.findOne(usuario.id);
   }
 
   @Get(':id')
