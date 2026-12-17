@@ -57,3 +57,21 @@ Cada módulo tendrá su propio:
 - Module
 - Controller
 - Service
+
+## Categorías
+
+| Método y ruta | Roles permitidos | Descripción |
+|---|---|---|
+| `GET /categorias` | Cualquier usuario autenticado | Lista el catálogo ordenado por nombre |
+| `GET /categorias/:id` | Cualquier usuario autenticado | Consulta una categoría (`404` si no existe) |
+| `POST /categorias` | `ADMIN`, `AGENTE` | Crea una categoría (`409` si el nombre ya existe) |
+| `PATCH /categorias/:id` | `ADMIN`, `AGENTE` | Edita nombre, descripción o `activa` (`409` si el nombre ya existe) |
+| `DELETE /categorias/:id` | `ADMIN`, `AGENTE` | Elimina una categoría sin tickets asociados |
+
+Un `EMPLEADO` que intente crear, editar o eliminar recibe `403 Forbidden`.
+El nombre de la categoría es único (`UNIQUE` en la base de datos).
+
+**Decisión al eliminar:** no se puede eliminar una categoría que tenga tickets
+asociados. La llave foránea `Ticket.categoria` usa `onDelete: Restrict`, por lo
+que la base de datos bloquea el borrado y la API responde `409 Conflict`. Así
+ningún ticket queda apuntando a una categoría inexistente.
