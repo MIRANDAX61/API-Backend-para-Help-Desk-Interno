@@ -40,17 +40,26 @@ export class TicketsController {
   }
 
   @Get()
-  @Roles('ADMIN', 'AGENTE')
-  @ApiOperation({ summary: 'Ver todos los tickets (ADMIN/AGENTE)' })
-  findAll() {
-    return this.ticketsService.findAll();
+  @Roles('EMPLEADO', 'AGENTE', 'ADMIN')
+  @ApiOperation({
+    summary:
+      'Listar tickets según el rol: EMPLEADO solo los propios, ADMIN/AGENTE todos',
+  })
+  findAll(@CurrentUser() user: { id: string; rol: string }) {
+    return this.ticketsService.findAll(user);
   }
 
   @Get(':id')
-  @Roles('ADMIN', 'AGENTE')
-  @ApiOperation({ summary: 'Ver un ticket por id' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.ticketsService.findOne(id);
+  @Roles('EMPLEADO', 'AGENTE', 'ADMIN')
+  @ApiOperation({
+    summary:
+      'Ver un ticket por id: ADMIN/AGENTE cualquiera, EMPLEADO solo si es suyo',
+  })
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: { id: string; rol: string },
+  ) {
+    return this.ticketsService.findOne(id, user);
   }
 
   @Patch(':id/estado')

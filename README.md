@@ -57,3 +57,19 @@ Cada módulo tendrá su propio:
 - Module
 - Controller
 - Service
+
+## Tickets: visibilidad por rol
+
+| Método y ruta | Roles | Descripción |
+|---|---|---|
+| `POST /tickets` | Todos | Crea un ticket; el creador se toma del JWT |
+| `GET /tickets/mis` | Todos | Lista solo los tickets creados por el usuario autenticado |
+| `GET /tickets` | Todos | `EMPLEADO`: solo sus tickets. `ADMIN` y `AGENTE`: todos los tickets |
+| `GET /tickets/:id` | Todos | `ADMIN` y `AGENTE`: cualquiera. `EMPLEADO`: solo si es suyo (`404` si es de otra persona) |
+| `PATCH /tickets/:id/estado` | `ADMIN`, `AGENTE` | Cambia el estado del ticket |
+| `PATCH /tickets/:id/asignar` | `ADMIN`, `AGENTE` | Asigna el ticket a un agente |
+
+La regla de visibilidad se aplica en el servidor usando el `id` y el `rol` del
+usuario autenticado (tomados del JWT); no depende de ningún filtro enviado por
+la URL. Cada ticket incluye `categoria`, `creador` y `agente` (o `null` si
+todavía no está asignado).
