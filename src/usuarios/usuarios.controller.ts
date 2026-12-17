@@ -37,6 +37,13 @@ export class UsuariosController {
     return this.usuariosService.findAll();
   }
 
+  @Get('me')
+  @Roles('ADMIN', 'AGENTE', 'EMPLEADO')
+  @ApiOperation({ summary: 'Consultar mi perfil' })
+  findMe(@CurrentUser() usuario: { id: string }) {
+    return this.usuariosService.findOne(usuario.id);
+  }
+
   @Get(':id')
   @Roles('ADMIN', 'AGENTE')
   @ApiOperation({ summary: 'Obtener un usuario por id' })
