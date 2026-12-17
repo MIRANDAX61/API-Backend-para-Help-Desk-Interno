@@ -15,6 +15,7 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import { CreateUsuarioDto } from './dto/create-usuario.dto.js';
 import { ParseEnumPipe } from '@nestjs/common';
 import { RolUsuario } from '../generated/prisma/enums.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 
 @ApiTags('Usuarios')
 @ApiBearerAuth()
