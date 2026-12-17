@@ -8,6 +8,11 @@ import { NotificacionesService } from '../notificaciones/notificaciones.service.
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
 import { EstadoTicket } from '../generated/prisma/enums.js';
 
+export interface UsuarioSolicitante {
+  id: string;
+  rol: string;
+}
+
 @Injectable()
 export class TicketsService {
   constructor(
@@ -49,7 +54,13 @@ export class TicketsService {
     return ticket;
   }
 
-  findAll() {
+  // EMPLEADO solo ve sus propios tickets; ADMIN y AGENTE ven todos.
+  // La regla sale del usuario autenticado (JWT), nunca de un filtro de la URL.
+  findAll(usuario: UsuarioSolicitante) {
+    if (usuario.rol === 'EMPLEADO') {
+      return this.findMisTickets(usuario.id);
+    }
+
     return this.prisma.ticket.findMany({
       include: this.include,
       orderBy: { createdAt: 'desc' },
@@ -64,7 +75,7 @@ export class TicketsService {
     });
   }
 
-  async findOne(id: string) {
+  private async getTicketOrThrow(id: string) {
     const ticket = await this.prisma.ticket.findUnique({
       where: { id },
       include: this.include,
@@ -73,8 +84,21 @@ export class TicketsService {
     return ticket;
   }
 
+  // ADMIN y AGENTE pueden consultar cualquier ticket por ID.
+  // Un EMPLEADO que pida el ticket de otra persona recibe 404,
+  // igual que si el ticket no existiera (no se revela que existe).
+  async findOne(id: string, usuario: UsuarioSolicitante) {
+    const ticket = await this.getTicketOrThrow(id);
+
+    if (usuario.rol === 'EMPLEADO' && ticket.creadorId !== usuario.id) {
+      throw new NotFoundException('Ticket no encontrado');
+    }
+
+    return ticket;
+  }
+
   async cambiarEstado(id: string, estado: EstadoTicket) {
-    await this.findOne(id);
+    await this.getTicketOrThrow(id);
     const ticket = await this.prisma.ticket.update({
       where: { id },
       data: { estado },
@@ -93,7 +117,7 @@ export class TicketsService {
   }
 
   async asignarAgente(id: string, agenteId: string) {
-    await this.findOne(id);
+    await this.getTicketOrThrow(id);
     const agente = await this.prisma.usuario.findUnique({
       where: { id: agenteId },
     });
