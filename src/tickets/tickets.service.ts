@@ -1,0 +1,88 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { CreateTicketDto } from './dto/create-ticket.dto.js';
+import { EstadoTicket } from '../generated/prisma/enums.js';
+
+@Injectable()
+export class TicketsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  private readonly include = {
+    categoria: { select: { id: true, nombre: true } },
+    creador: { select: { id: true, nombre: true, email: true } },
+    agente: { select: { id: true, nombre: true, email: true } },
+  };
+
+  async create(dto: CreateTicketDto, creadorId: string) {
+    const categoria = await this.prisma.categoria.findUnique({
+      where: { id: dto.categoriaId },
+    });
+    if (!categoria) throw new NotFoundException('La categoría no existe');
+
+    return this.prisma.ticket.create({
+      data: {
+        titulo: dto.titulo,
+        descripcion: dto.descripcion,
+        categoriaId: dto.categoriaId,
+        creadorId,
+        prioridad: dto.prioridad ?? 'MEDIA',
+      },
+      include: this.include,
+    });
+  }
+
+  findAll() {
+    return this.prisma.ticket.findMany({
+      include: this.include,
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  findMisTickets(creadorId: string) {
+    return this.prisma.ticket.findMany({
+      where: { creadorId },
+      include: this.include,
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async findOne(id: string) {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { id },
+      include: this.include,
+    });
+    if (!ticket) throw new NotFoundException('Ticket no encontrado');
+    return ticket;
+  }
+
+  async cambiarEstado(id: string, estado: EstadoTicket) {
+    await this.findOne(id);
+    return this.prisma.ticket.update({
+      where: { id },
+      data: { estado },
+      include: this.include,
+    });
+  }
+
+  async asignarAgente(id: string, agenteId: string) {
+    await this.findOne(id);
+    const agente = await this.prisma.usuario.findUnique({
+      where: { id: agenteId },
+    });
+    if (!agente) throw new NotFoundException('El agente no existe');
+    if (agente.rol !== 'AGENTE' && agente.rol !== 'ADMIN') {
+      throw new BadRequestException(
+        'Solo se puede asignar a un usuario AGENTE',
+      );
+    }
+    return this.prisma.ticket.update({
+      where: { id },
+      data: { agenteId },
+      include: this.include,
+    });
+  }
+}

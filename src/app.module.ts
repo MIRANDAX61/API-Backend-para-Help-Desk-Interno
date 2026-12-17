@@ -6,6 +6,7 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CategoriasModule } from './categorias/categorias.module.js';
 import { MetricasModule } from './metricas/metricas.module.js';
+import { TicketsModule } from './tickets/tickets.module.js';
 
 @Module({
   imports: [
@@ -13,7 +14,8 @@ import { MetricasModule } from './metricas/metricas.module.js';
     UsuariosModule,
     AuthModule,
     CategoriasModule,
-    MetricasModule,],
+    MetricasModule,
+    TicketsModule,],
   controllers: [AppController],
   providers: [AppService],
 })
