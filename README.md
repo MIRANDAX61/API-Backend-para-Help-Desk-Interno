@@ -128,6 +128,22 @@ desde la API. Las credenciales SMTP se configuran mediante variables de entorno
   correo, se registra una advertencia en el log y el cambio de estado igual
   queda guardado (el endpoint responde con el ticket actualizado).
 
+También se generan notificaciones al crear un ticket (`TICKET_CREADO` para el
+creador), al asignarlo (`TICKET_ASIGNADO` para el agente) y al comentarlo
+(`NUEVO_COMENTARIO` para el creador y el agente, sin notificar al autor).
+
+### Consultar y marcar notificaciones
+
+Cualquier usuario autenticado puede consultar sus propias notificaciones:
+
+- `GET /notificaciones`: devuelve solo las notificaciones del usuario del token,
+  ordenadas de la más reciente a la más antigua.
+- `PATCH /notificaciones/:id/leida`: marca la notificación como leída. Si no
+  existe o pertenece a otro usuario responde `404 Not Found`.
+
+Ambos endpoints requieren `Authorization: Bearer <access_token>` y aparecen en
+Swagger bajo la etiqueta **Notificaciones**.
+
 ## Datos de demostración (US-22)
 
 Para cargar los datos de demostración en la base de datos:
