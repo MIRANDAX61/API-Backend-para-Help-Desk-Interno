@@ -118,9 +118,33 @@ desde la API. Las credenciales SMTP se configuran mediante variables de entorno
 (`MAIL_HOST`, `MAIL_USER`, `MAIL_PASS`, etc.).
 
 
+
 ## Datos de demostración (US-22)
 
 Para cargar los datos de demostración en la base de datos:
 
 ```bash
 pnpm exec prisma db seed
+```
+
+El seed utiliza operaciones `upsert`, por lo que puede ejecutarse varias veces sin duplicar los registros de demostración.
+
+Incluye:
+- 1 usuario ADMIN.
+- 1 usuario AGENTE.
+- 1 usuario EMPLEADO.
+- 3 categorías.
+- 4 tickets en diferentes estados.
+- 3 comentarios asociados a los tickets.
+
+### Credenciales de demostración
+
+| Rol | Correo |
+|---|---|
+| ADMIN | admin.demo@example.com |
+| AGENTE | agente.demo@example.com |
+| EMPLEADO | empleado.demo@example.com |
+
+**Contraseña común:** `DemoHelpDesk2026!`
+
+Estas credenciales son exclusivamente para desarrollo y demostración. No deben utilizarse en producción.
