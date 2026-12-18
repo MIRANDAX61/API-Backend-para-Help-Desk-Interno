@@ -22,16 +22,23 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 export class ComentariosController {
   constructor(private readonly comentariosService: ComentariosService) {}
 
+  
   @Post()
-  @Roles('EMPLEADO', 'AGENTE', 'ADMIN')
+  @Roles('EMPLEADO', 'AGENTE')
   @ApiOperation({ summary: 'Comentar en un ticket' })
   crear(
     @Param('ticketId', ParseUUIDPipe) ticketId: string,
     @Body() dto: CreateComentarioDto,
-    @CurrentUser() user: { id: string },
+    @CurrentUser() user: { id: string; rol: string },
   ) {
-    return this.comentariosService.crear(ticketId, user.id, dto.texto);
+    return this.comentariosService.crear(
+      ticketId,
+      user.id,
+      user.rol,
+      dto.texto,
+    );
   }
+
 
   @Get()
   @Roles('EMPLEADO', 'AGENTE', 'ADMIN')
