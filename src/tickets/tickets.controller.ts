@@ -26,15 +26,19 @@ export class TicketsController {
   constructor(private readonly ticketsService: TicketsService) {}
 
   @Post() // US-10
-  @Roles('EMPLEADO', 'AGENTE', 'ADMIN')
-  @ApiOperation({ summary: 'Reportar una incidencia (crear ticket)' })
+  @Roles('ADMIN', 'EMPLEADO')
+  @ApiOperation({
+    summary: 'Reportar una incidencia o crear ticket (ADMIN, EMPLEADO)',
+  })
   create(@Body() dto: CreateTicketDto, @CurrentUser() user: { id: string }) {
     return this.ticketsService.create(dto, user.id);
   }
 
   @Get('mis')
   @Roles('EMPLEADO', 'AGENTE', 'ADMIN')
-  @ApiOperation({ summary: 'Ver mis tickets (los que yo creé)' })
+  @ApiOperation({
+    summary: 'Ver mis propios tickets (ADMIN, AGENTE, EMPLEADO)',
+  })
   misTickets(@CurrentUser() user: { id: string }) {
     return this.ticketsService.findMisTickets(user.id);
   }
@@ -43,7 +47,7 @@ export class TicketsController {
   @Roles('EMPLEADO', 'AGENTE', 'ADMIN')
   @ApiOperation({
     summary:
-      'Listar tickets según el rol: EMPLEADO solo los propios, ADMIN/AGENTE todos',
+      'Listar tickets según el rol: EMPLEADO solo los propios, ADMIN/AGENTE todos (ADMIN, AGENTE, EMPLEADO)',
   })
   findAll(@CurrentUser() user: { id: string; rol: string }) {
     return this.ticketsService.findAll(user);
@@ -53,7 +57,7 @@ export class TicketsController {
   @Roles('EMPLEADO', 'AGENTE', 'ADMIN')
   @ApiOperation({
     summary:
-      'Ver un ticket por id: ADMIN/AGENTE cualquiera, EMPLEADO solo si es suyo',
+      'Ver un ticket por id: ADMIN/AGENTE cualquiera, EMPLEADO solo si es suyo (ADMIN, AGENTE, EMPLEADO)',
   })
   findOne(
     @Param('id', ParseUUIDPipe) id: string,
@@ -64,7 +68,9 @@ export class TicketsController {
 
   @Patch(':id/estado')
   @Roles('ADMIN', 'AGENTE')
-  @ApiOperation({ summary: 'Cambiar el estado de un ticket' })
+  @ApiOperation({
+    summary: 'Cambiar el estado de un ticket (ADMIN, AGENTE)',
+  })
   cambiarEstado(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: CambiarEstadoDto,
@@ -74,7 +80,9 @@ export class TicketsController {
 
   @Patch(':id/asignar')
   @Roles('ADMIN', 'AGENTE')
-  @ApiOperation({ summary: 'Asignar un ticket a un agente' })
+  @ApiOperation({
+    summary: 'Asignar un ticket a un agente (ADMIN, AGENTE)',
+  })
   asignar(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: AsignarAgenteDto,

@@ -1,10 +1,21 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { Reflector } from '@nestjs/core';
 import { vi } from 'vitest';
 import { CategoriasController } from './categorias.controller.js';
 import { CategoriasService } from './categorias.service.js';
+import { ROLES_KEY } from '../auth/decorators/roles.decorator.js';
+
+function handlerDe(name: string): object {
+  const descriptor = Object.getOwnPropertyDescriptor(
+    CategoriasController.prototype,
+    name,
+  );
+  return (descriptor?.value as object | undefined) ?? {};
+}
 
 describe('CategoriasController', () => {
   let controller: CategoriasController;
+  const reflector = new Reflector();
 
   const categoriaEjemplo = {
     id: '123e4567-e89b-12d3-a456-426614174000',
@@ -43,6 +54,12 @@ describe('CategoriasController', () => {
 
   it('should be defined', () => {
     expect(controller).toBeDefined();
+  });
+
+  it('solo ADMIN puede crear, editar y eliminar categorías (no AGENTE)', () => {
+    for (const handler of ['create', 'update', 'remove']) {
+      expect(reflector.get(ROLES_KEY, handlerDe(handler))).toEqual(['ADMIN']);
+    }
   });
 
   it('debería consultar todas las categorías', async () => {

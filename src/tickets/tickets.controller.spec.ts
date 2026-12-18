@@ -46,6 +46,13 @@ describe('TicketsController', () => {
     expect(controller).toBeDefined();
   });
 
+  it('POST /tickets permite ADMIN y EMPLEADO, no AGENTE', () => {
+    expect(reflector.get(ROLES_KEY, handlerDe('create'))).toEqual([
+      'ADMIN',
+      'EMPLEADO',
+    ]);
+  });
+
   it('GET /tickets permite EMPLEADO, AGENTE y ADMIN', () => {
     expect(reflector.get(ROLES_KEY, handlerDe('findAll'))).toEqual([
       'EMPLEADO',

@@ -108,6 +108,41 @@ Cada módulo tendrá su propio:
 - Controller
 - Service
 
+## Endpoints y permisos
+
+Roles permitidos en cada endpoint (entre paréntesis):
+
+| Método | Ruta | Roles permitidos |
+| --- | --- | --- |
+| GET | `/` | Público (sin token) |
+| POST | `/auth/register` | Público (crea un `EMPLEADO`) |
+| POST | `/auth/login` | Público |
+| POST | `/usuarios` | `ADMIN` |
+| GET | `/usuarios` | `ADMIN`, `AGENTE` |
+| GET | `/usuarios/me` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| GET | `/usuarios/:id` | `ADMIN`, `AGENTE` |
+| GET | `/usuarios/rol/:rol` | `ADMIN`, `AGENTE` |
+| GET | `/categorias` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| GET | `/categorias/:id` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| POST | `/categorias` | `ADMIN` |
+| PATCH | `/categorias/:id` | `ADMIN` |
+| DELETE | `/categorias/:id` | `ADMIN` |
+| GET | `/metricas` | `ADMIN`, `AGENTE` |
+| POST | `/tickets` | `ADMIN`, `EMPLEADO` |
+| GET | `/tickets` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| GET | `/tickets/mis` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| GET | `/tickets/:id` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| PATCH | `/tickets/:id/estado` | `ADMIN`, `AGENTE` |
+| PATCH | `/tickets/:id/asignar` | `ADMIN`, `AGENTE` |
+| GET | `/notificaciones` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| PATCH | `/notificaciones/:id/leida` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| POST | `/tickets/:ticketId/comentarios` | `EMPLEADO`, `AGENTE` |
+| GET | `/tickets/:ticketId/comentarios` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+
+Notas de visibilidad: en `GET /tickets` y `GET /tickets/:id` un `EMPLEADO` solo
+ve sus propios tickets; `ADMIN` y `AGENTE` ven todos. Cada usuario solo puede
+consultar y marcar como leídas sus propias notificaciones.
+
 ## Canal de notificaciones
 
 Elegimos **correo electrónico (Nodemailer)** como canal de notificaciones porque
@@ -117,7 +152,32 @@ notificaciones también se guardan en la base de datos para poder consultarlas
 desde la API. Las credenciales SMTP se configuran mediante variables de entorno
 (`MAIL_HOST`, `MAIL_USER`, `MAIL_PASS`, etc.).
 
+### Notificaciones al cambiar el estado de un ticket
 
+- `PATCH /tickets/:id/estado` (`ADMIN`/`AGENTE`) actualiza el estado y genera
+  una notificación de tipo `ESTADO_CAMBIADO`.
+- La notificación se dirige únicamente al **creador** del ticket: se guarda en
+  la tabla `notificaciones` con su `usuarioId` y se envía por correo solo a su
+  email, no a todos los usuarios.
+- La notificación es un efecto secundario: si falla su creación o el envío del
+  correo, se registra una advertencia en el log y el cambio de estado igual
+  queda guardado (el endpoint responde con el ticket actualizado).
+
+También se generan notificaciones al crear un ticket (`TICKET_CREADO` para el
+creador), al asignarlo (`TICKET_ASIGNADO` para el agente) y al comentarlo
+(`NUEVO_COMENTARIO` para el creador y el agente, sin notificar al autor).
+
+### Consultar y marcar notificaciones
+
+Cualquier usuario autenticado puede consultar sus propias notificaciones:
+
+- `GET /notificaciones`: devuelve solo las notificaciones del usuario del token,
+  ordenadas de la más reciente a la más antigua.
+- `PATCH /notificaciones/:id/leida`: marca la notificación como leída. Si no
+  existe o pertenece a otro usuario responde `404 Not Found`.
+
+Ambos endpoints requieren `Authorization: Bearer <access_token>` y aparecen en
+Swagger bajo la etiqueta **Notificaciones**.
 
 ## Datos de demostración (US-22)
 

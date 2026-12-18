@@ -25,7 +25,7 @@ export class ComentariosController {
   
   @Post()
   @Roles('EMPLEADO', 'AGENTE')
-  @ApiOperation({ summary: 'Comentar en un ticket' })
+  @ApiOperation({ summary: 'Comentar en un ticket (EMPLEADO, AGENTE)' })
   crear(
     @Param('ticketId', ParseUUIDPipe) ticketId: string,
     @Body() dto: CreateComentarioDto,
@@ -42,7 +42,10 @@ export class ComentariosController {
 
   @Get()
   @Roles('EMPLEADO', 'AGENTE', 'ADMIN')
-  @ApiOperation({ summary: 'Ver el historial de comentarios de un ticket' })
+  @ApiOperation({
+    summary:
+      'Ver el historial de comentarios de un ticket (ADMIN, AGENTE, EMPLEADO)',
+  })
   listar(@Param('ticketId', ParseUUIDPipe) ticketId: string) {
     return this.comentariosService.listarPorTicket(ticketId);
   }
