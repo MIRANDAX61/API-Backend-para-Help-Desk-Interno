@@ -1,0 +1,800 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/usuarios": {
+      "post": {
+        "operationId": "UsuariosController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUsuarioDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear un usuario",
+        "tags": [
+          "Usuarios"
+        ]
+      },
+      "get": {
+        "operationId": "UsuariosController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar todos los usuarios",
+        "tags": [
+          "Usuarios"
+        ]
+      }
+    },
+    "/usuarios/me": {
+      "get": {
+        "operationId": "UsuariosController_findMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar mi perfil",
+        "tags": [
+          "Usuarios"
+        ]
+      }
+    },
+    "/usuarios/{id}": {
+      "get": {
+        "operationId": "UsuariosController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Obtener un usuario por id",
+        "tags": [
+          "Usuarios"
+        ]
+      }
+    },
+    "/usuarios/rol/{rol}": {
+      "get": {
+        "operationId": "UsuariosController_findByRol",
+        "parameters": [
+          {
+            "name": "rol",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar usuarios por rol (ADMIN o AGENTE)",
+        "tags": [
+          "Usuarios"
+        ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrarse (crea un EMPLEADO)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Iniciar sesión y obtener token",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/categorias": {
+      "get": {
+        "operationId": "CategoriasController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar catálogo de categorías",
+        "tags": [
+          "Categorías"
+        ]
+      },
+      "post": {
+        "operationId": "CategoriasController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoriaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear una categoría (ADMIN/AGENTE)",
+        "tags": [
+          "Categorías"
+        ]
+      }
+    },
+    "/categorias/{id}": {
+      "get": {
+        "operationId": "CategoriasController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar categoría por ID",
+        "tags": [
+          "Categorías"
+        ]
+      },
+      "patch": {
+        "operationId": "CategoriasController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoriaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Editar una categoría (ADMIN/AGENTE)",
+        "tags": [
+          "Categorías"
+        ]
+      },
+      "delete": {
+        "operationId": "CategoriasController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Eliminar una categoría (ADMIN/AGENTE)",
+        "tags": [
+          "Categorías"
+        ]
+      }
+    },
+    "/metricas": {
+      "get": {
+        "operationId": "MetricasController_obtener",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resumen de métricas del Help Desk (ADMIN/AGENTE)",
+        "tags": [
+          "Métricas"
+        ]
+      }
+    },
+    "/tickets": {
+      "post": {
+        "operationId": "TicketsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reportar una incidencia (crear ticket)",
+        "tags": [
+          "Tickets"
+        ]
+      },
+      "get": {
+        "operationId": "TicketsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar tickets según el rol: EMPLEADO solo los propios, ADMIN/AGENTE todos",
+        "tags": [
+          "Tickets"
+        ]
+      }
+    },
+    "/tickets/mis": {
+      "get": {
+        "operationId": "TicketsController_misTickets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ver mis tickets (los que yo creé)",
+        "tags": [
+          "Tickets"
+        ]
+      }
+    },
+    "/tickets/{id}": {
+      "get": {
+        "operationId": "TicketsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ver un ticket por id: ADMIN/AGENTE cualquiera, EMPLEADO solo si es suyo",
+        "tags": [
+          "Tickets"
+        ]
+      }
+    },
+    "/tickets/{id}/estado": {
+      "patch": {
+        "operationId": "TicketsController_cambiarEstado",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiarEstadoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cambiar el estado de un ticket",
+        "tags": [
+          "Tickets"
+        ]
+      }
+    },
+    "/tickets/{id}/asignar": {
+      "patch": {
+        "operationId": "TicketsController_asignar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsignarAgenteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Asignar un ticket a un agente",
+        "tags": [
+          "Tickets"
+        ]
+      }
+    },
+    "/tickets/{ticketId}/comentarios": {
+      "post": {
+        "operationId": "ComentariosController_crear",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateComentarioDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Comentar en un ticket",
+        "tags": [
+          "Comentarios"
+        ]
+      },
+      "get": {
+        "operationId": "ComentariosController_listar",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ver el historial de comentarios de un ticket",
+        "tags": [
+          "Comentarios"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "API Help Desk Interno",
+    "description": "Sistema de tickets de soporte interno",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "CreateUsuarioDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Enrique Alania"
+          },
+          "email": {
+            "type": "string",
+            "example": "enrique@gmail.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "123456",
+            "minLength": 6
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "AGENTE",
+              "EMPLEADO"
+            ],
+            "default": "EMPLEADO"
+          }
+        },
+        "required": [
+          "nombre",
+          "email",
+          "password"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Leonardo López"
+          },
+          "email": {
+            "type": "string",
+            "example": "leo@empresa.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "123456",
+            "minLength": 6
+          }
+        },
+        "required": [
+          "nombre",
+          "email",
+          "password"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@helpdesk.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "CreateCategoriaDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Hardware"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Problemas con equipos físicos"
+          },
+          "activa": {
+            "type": "boolean",
+            "example": true,
+            "default": true
+          }
+        },
+        "required": [
+          "nombre"
+        ]
+      },
+      "UpdateCategoriaDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Hardware"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Problemas con equipos físicos"
+          },
+          "activa": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "CreateTicketDto": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "example": "No enciende mi computadora"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Desde la mañana no prende, ya revisé el cable."
+          },
+          "categoriaId": {
+            "type": "string",
+            "example": "pega-aqui-un-id-de-categoria"
+          },
+          "prioridad": {
+            "type": "string",
+            "enum": [
+              "BAJA",
+              "MEDIA",
+              "ALTA",
+              "URGENTE"
+            ],
+            "default": "MEDIA"
+          }
+        },
+        "required": [
+          "titulo",
+          "descripcion",
+          "categoriaId"
+        ]
+      },
+      "CambiarEstadoDto": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "ABIERTO",
+              "EN_PROCESO",
+              "RESUELTO",
+              "CERRADO"
+            ],
+            "example": "EN_PROCESO"
+          }
+        },
+        "required": [
+          "estado"
+        ]
+      },
+      "AsignarAgenteDto": {
+        "type": "object",
+        "properties": {
+          "agenteId": {
+            "type": "string",
+            "example": "id-de-agente"
+          }
+        },
+        "required": [
+          "agenteId"
+        ]
+      },
+      "CreateComentarioDto": {
+        "type": "object",
+        "properties": {
+          "texto": {
+            "type": "string",
+            "example": "Ya revisé el equipo, el problema es la fuente de poder"
+          }
+        },
+        "required": [
+          "texto"
+        ]
+      }
+    }
+  }
+}
