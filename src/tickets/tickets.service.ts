@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -15,6 +16,8 @@ export interface UsuarioSolicitante {
 
 @Injectable()
 export class TicketsService {
+  private readonly logger = new Logger(TicketsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly notificaciones: NotificacionesService, // 👈 nuevo
@@ -25,6 +28,19 @@ export class TicketsService {
     creador: { select: { id: true, nombre: true, email: true } },
     agente: { select: { id: true, nombre: true, email: true } },
   };
+
+  // La notificación es un efecto secundario: si falla (BD o correo),
+  // la operación principal sobre el ticket debe completarse igual.
+  private async notificar(
+    params: Parameters<NotificacionesService['crear']>[0],
+  ) {
+    try {
+      await this.notificaciones.crear(params);
+    } catch (error) {
+      const detalle = error instanceof Error ? error.message : String(error);
+      this.logger.warn(`No se pudo crear la notificación: ${detalle}`);
+    }
+  }
 
   async create(dto: CreateTicketDto, creadorId: string) {
     const categoria = await this.prisma.categoria.findUnique({
@@ -44,7 +60,7 @@ export class TicketsService {
     });
 
     // 🔔 avisa al creador que su ticket se creó
-    await this.notificaciones.crear({
+    await this.notificar({
       usuarioId: creadorId,
       ticketId: ticket.id,
       tipo: 'TICKET_CREADO',
@@ -106,7 +122,7 @@ export class TicketsService {
     });
 
     // 🔔 avisa al creador que cambió el estado
-    await this.notificaciones.crear({
+    await this.notificar({
       usuarioId: ticket.creadorId,
       ticketId: ticket.id,
       tipo: 'ESTADO_CAMBIADO',
@@ -135,7 +151,7 @@ export class TicketsService {
     });
 
     // 🔔 avisa al agente que le asignaron el ticket
-    await this.notificaciones.crear({
+    await this.notificar({
       usuarioId: agenteId,
       ticketId: ticket.id,
       tipo: 'TICKET_ASIGNADO',

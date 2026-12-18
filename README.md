@@ -65,3 +65,14 @@ abierta (a diferencia de WebSockets) y es sencillo de integrar. Las
 notificaciones también se guardan en la base de datos para poder consultarlas
 desde la API. Las credenciales SMTP se configuran mediante variables de entorno
 (`MAIL_HOST`, `MAIL_USER`, `MAIL_PASS`, etc.).
+
+### Notificaciones al cambiar el estado de un ticket
+
+- `PATCH /tickets/:id/estado` (`ADMIN`/`AGENTE`) actualiza el estado y genera
+  una notificación de tipo `ESTADO_CAMBIADO`.
+- La notificación se dirige únicamente al **creador** del ticket: se guarda en
+  la tabla `notificaciones` con su `usuarioId` y se envía por correo solo a su
+  email, no a todos los usuarios.
+- La notificación es un efecto secundario: si falla su creación o el envío del
+  correo, se registra una advertencia en el log y el cambio de estado igual
+  queda guardado (el endpoint responde con el ticket actualizado).

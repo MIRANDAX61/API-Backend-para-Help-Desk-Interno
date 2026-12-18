@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
+import { Logger, NotFoundException } from '@nestjs/common';
 import { vi } from 'vitest';
 import { TicketsService } from './tickets.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -187,22 +187,84 @@ describe('TicketsService', () => {
   });
 
   describe('cambiarEstado', () => {
-    it('actualiza el estado, notifica y devuelve el ticket con sus relaciones', async () => {
+    const ticketActualizado = {
+      ...ticketDeMaria,
+      estado: EstadoTicket.EN_PROCESO,
+    };
+
+    beforeEach(() => {
       prismaMock.ticket.findUnique.mockResolvedValue(ticketDeMaria);
-      prismaMock.ticket.update.mockResolvedValue({
-        ...ticketDeMaria,
-        estado: 'EN_PROCESO',
+      prismaMock.ticket.update.mockResolvedValue(ticketActualizado);
+    });
+
+    it('guarda el nuevo estado y genera una notificación de cambio de estado', async () => {
+      const resultado = await service.cambiarEstado(
+        ticketDeMaria.id,
+        EstadoTicket.EN_PROCESO,
+      );
+
+      expect(resultado.estado).toBe(EstadoTicket.EN_PROCESO);
+      expect(prismaMock.ticket.update).toHaveBeenCalledWith({
+        where: { id: ticketDeMaria.id },
+        data: { estado: EstadoTicket.EN_PROCESO },
+        include: includeEsperado,
       });
+      expect(notificacionesMock.crear).toHaveBeenCalledTimes(1);
+      expect(notificacionesMock.crear).toHaveBeenCalledWith({
+        usuarioId: ticketDeMaria.creadorId,
+        ticketId: ticketDeMaria.id,
+        tipo: 'ESTADO_CAMBIADO',
+        mensaje: `El estado de tu ticket "${ticketDeMaria.titulo}" cambió a EN_PROCESO.`,
+      });
+    });
+
+    it('la notificación la recibe solo el creador del ticket, no todos los usuarios', async () => {
+      await service.cambiarEstado(ticketDeMaria.id, EstadoTicket.EN_PROCESO);
+
+      expect(notificacionesMock.crear).toHaveBeenCalledTimes(1);
+      const [notificacion] = notificacionesMock.crear.mock.calls[0] as [
+        { usuarioId: string },
+      ];
+      expect(notificacion.usuarioId).toBe(ticketDeMaria.creadorId);
+    });
+
+    it('si la notificación falla, el cambio de estado igual queda guardado', async () => {
+      const warn = vi
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
+      notificacionesMock.crear.mockRejectedValueOnce(
+        new Error('SMTP no disponible'),
+      );
 
       const resultado = await service.cambiarEstado(
         ticketDeMaria.id,
         EstadoTicket.EN_PROCESO,
       );
 
-      expect(resultado.estado).toBe('EN_PROCESO');
-      expect(notificacionesMock.crear).toHaveBeenCalledWith(
-        expect.objectContaining({ tipo: 'ESTADO_CAMBIADO' }),
+      expect(prismaMock.ticket.update).toHaveBeenCalledWith({
+        where: { id: ticketDeMaria.id },
+        data: { estado: EstadoTicket.EN_PROCESO },
+        include: includeEsperado,
+      });
+      expect(resultado.estado).toBe(EstadoTicket.EN_PROCESO);
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('SMTP no disponible'),
       );
+      warn.mockRestore();
+    });
+
+    it('devuelve 404 y no actualiza ni notifica si el ticket no existe', async () => {
+      prismaMock.ticket.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.cambiarEstado(
+          '66666666-6666-4666-8666-666666666666',
+          EstadoTicket.EN_PROCESO,
+        ),
+      ).rejects.toBeInstanceOf(NotFoundException);
+
+      expect(prismaMock.ticket.update).not.toHaveBeenCalled();
+      expect(notificacionesMock.crear).not.toHaveBeenCalled();
     });
   });
 });
