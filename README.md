@@ -14,6 +14,57 @@ API REST para la gestión de incidencias y solicitudes internas de una organizac
 - Swagger
 - Git y GitHub
 
+## Instalación y ejecución
+
+**Requisitos previos:** Node.js 20+, pnpm y PostgreSQL.
+
+**1. Clonar el repositorio**
+
+```bash
+git clone https://github.com/MIRANDAX61/API-Backend-para-Help-Desk-Interno.git
+cd API-Backend-para-Help-Desk-Interno
+```
+
+**2. Instalar dependencias**
+
+```bash
+pnpm install
+```
+
+**3. Crear la base de datos**
+
+```bash
+psql -U postgres -c "CREATE DATABASE helpdesk_db;"
+```
+
+**4. Configurar variables de entorno** — copia el ejemplo y llena tus valores:
+
+```bash
+cp .env.example .env
+```
+
+| Variable                                                        | Descripción                                                                  |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                  | `postgresql://postgres:TU_PASSWORD@localhost:5432/helpdesk_db?schema=public` |
+| `PORT`                                                          | Puerto de la API (ej. 3001)                                                  |
+| `JWT_SECRET`                                                    | Clave secreta para firmar los tokens                                         |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM` | SMTP para correos (opcional; vacío = modo prueba Ethereal)                   |
+
+**5. Generar Prisma y aplicar migraciones**
+
+```bash
+npx prisma generate --config ./prisma7.config.ts
+npx prisma migrate dev --config ./prisma7.config.ts
+```
+
+**6. Levantar el servidor**
+
+```bash
+pnpm run start:dev
+```
+
+La API corre en `http://localhost:3001` y la documentación Swagger en `http://localhost:3001/docs`.
+
 ## Convención de ramas
 
 | Prefijo  | Uso                           | Ejemplo             |
