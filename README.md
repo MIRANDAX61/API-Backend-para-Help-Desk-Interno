@@ -124,4 +124,3 @@ Para cargar los datos de demostración en la base de datos:
 
 ```bash
 pnpm exec prisma db seed
-
