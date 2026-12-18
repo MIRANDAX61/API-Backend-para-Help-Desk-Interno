@@ -14,6 +14,57 @@ API REST para la gestión de incidencias y solicitudes internas de una organizac
 - Swagger
 - Git y GitHub
 
+## Instalación y ejecución
+
+**Requisitos previos:** Node.js 20+, pnpm y PostgreSQL.
+
+**1. Clonar el repositorio**
+
+```bash
+git clone https://github.com/MIRANDAX61/API-Backend-para-Help-Desk-Interno.git
+cd API-Backend-para-Help-Desk-Interno
+```
+
+**2. Instalar dependencias**
+
+```bash
+pnpm install
+```
+
+**3. Crear la base de datos**
+
+```bash
+psql -U postgres -c "CREATE DATABASE helpdesk_db;"
+```
+
+**4. Configurar variables de entorno** — copia el ejemplo y llena tus valores:
+
+```bash
+cp .env.example .env
+```
+
+| Variable                                                        | Descripción                                                                  |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                  | `postgresql://postgres:TU_PASSWORD@localhost:5432/helpdesk_db?schema=public` |
+| `PORT`                                                          | Puerto de la API (ej. 3001)                                                  |
+| `JWT_SECRET`                                                    | Clave secreta para firmar los tokens                                         |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM` | SMTP para correos (opcional; vacío = modo prueba Ethereal)                   |
+
+**5. Generar Prisma y aplicar migraciones**
+
+```bash
+npx prisma generate --config ./prisma7.config.ts
+npx prisma migrate dev --config ./prisma7.config.ts
+```
+
+**6. Levantar el servidor**
+
+```bash
+pnpm run start:dev
+```
+
+La API corre en `http://localhost:3001` y la documentación Swagger en `http://localhost:3001/docs`.
+
 ## Convención de ramas
 
 | Prefijo  | Uso                           | Ejemplo             |
@@ -76,3 +127,33 @@ desde la API. Las credenciales SMTP se configuran mediante variables de entorno
 - La notificación es un efecto secundario: si falla su creación o el envío del
   correo, se registra una advertencia en el log y el cambio de estado igual
   queda guardado (el endpoint responde con el ticket actualizado).
+
+## Datos de demostración (US-22)
+
+Para cargar los datos de demostración en la base de datos:
+
+```bash
+pnpm exec prisma db seed
+```
+
+El seed utiliza operaciones `upsert`, por lo que puede ejecutarse varias veces sin duplicar los registros de demostración.
+
+Incluye:
+- 1 usuario ADMIN.
+- 1 usuario AGENTE.
+- 1 usuario EMPLEADO.
+- 3 categorías.
+- 4 tickets en diferentes estados.
+- 3 comentarios asociados a los tickets.
+
+### Credenciales de demostración
+
+| Rol | Correo |
+|---|---|
+| ADMIN | admin.demo@example.com |
+| AGENTE | agente.demo@example.com |
+| EMPLEADO | empleado.demo@example.com |
+
+**Contraseña común:** `DemoHelpDesk2026!`
+
+Estas credenciales son exclusivamente para desarrollo y demostración. No deben utilizarse en producción.

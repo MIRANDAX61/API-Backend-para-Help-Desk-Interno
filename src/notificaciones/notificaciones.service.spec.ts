@@ -1,3 +1,4 @@
+
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { vi } from 'vitest';
@@ -41,12 +42,20 @@ describe('NotificacionesService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         NotificacionesService,
-        { provide: PrismaService, useValue: prismaMock },
-        { provide: MailService, useValue: mailMock },
+        {
+          provide: PrismaService,
+          useValue: prismaMock,
+        },
+        {
+          provide: MailService,
+          useValue: mailMock,
+        },
       ],
     }).compile();
 
-    service = module.get<NotificacionesService>(NotificacionesService);
+    service = module.get<NotificacionesService>(
+      NotificacionesService,
+    );
   });
 
   it('should be defined', () => {
