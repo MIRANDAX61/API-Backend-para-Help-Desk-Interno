@@ -32,10 +32,10 @@ export class CategoriasController {
     private readonly categoriasService: CategoriasService,
   ) {}
 
-  // Cualquier usuario autenticado (incluido EMPLEADO) puede consultar.
+  // Cualquier usuario autenticado (ADMIN, AGENTE o EMPLEADO) puede consultar.
   @Get()
   @ApiOperation({
-    summary: 'Consultar catálogo de categorías',
+    summary: 'Consultar catálogo de categorías (ADMIN, AGENTE, EMPLEADO)',
   })
   findAll() {
     return this.categoriasService.findAll();
@@ -43,7 +43,7 @@ export class CategoriasController {
 
   @Get(':id')
   @ApiOperation({
-    summary: 'Consultar categoría por ID',
+    summary: 'Consultar categoría por ID (ADMIN, AGENTE, EMPLEADO)',
   })
   findOne(
     @Param('id', ParseUUIDPipe) id: string,
@@ -51,20 +51,20 @@ export class CategoriasController {
     return this.categoriasService.findOne(id);
   }
 
-  // Solo el personal interno puede administrar el catálogo.
+  // Solo el ADMIN puede administrar el catálogo.
   @Post()
-  @Roles('ADMIN', 'AGENTE')
+  @Roles('ADMIN')
   @ApiOperation({
-    summary: 'Crear una categoría (ADMIN/AGENTE)',
+    summary: 'Crear una categoría (solo ADMIN)',
   })
   create(@Body() dto: CreateCategoriaDto) {
     return this.categoriasService.create(dto);
   }
 
   @Patch(':id')
-  @Roles('ADMIN', 'AGENTE')
+  @Roles('ADMIN')
   @ApiOperation({
-    summary: 'Editar una categoría (ADMIN/AGENTE)',
+    summary: 'Editar una categoría (solo ADMIN)',
   })
   update(
     @Param('id', ParseUUIDPipe) id: string,
@@ -74,9 +74,9 @@ export class CategoriasController {
   }
 
   @Delete(':id')
-  @Roles('ADMIN', 'AGENTE')
+  @Roles('ADMIN')
   @ApiOperation({
-    summary: 'Eliminar una categoría (ADMIN/AGENTE)',
+    summary: 'Eliminar una categoría (solo ADMIN)',
   })
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.categoriasService.remove(id);

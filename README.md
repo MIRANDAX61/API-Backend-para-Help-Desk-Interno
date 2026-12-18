@@ -108,6 +108,41 @@ Cada módulo tendrá su propio:
 - Controller
 - Service
 
+## Endpoints y permisos
+
+Roles permitidos en cada endpoint (entre paréntesis):
+
+| Método | Ruta | Roles permitidos |
+| --- | --- | --- |
+| GET | `/` | Público (sin token) |
+| POST | `/auth/register` | Público (crea un `EMPLEADO`) |
+| POST | `/auth/login` | Público |
+| POST | `/usuarios` | `ADMIN` |
+| GET | `/usuarios` | `ADMIN`, `AGENTE` |
+| GET | `/usuarios/me` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| GET | `/usuarios/:id` | `ADMIN`, `AGENTE` |
+| GET | `/usuarios/rol/:rol` | `ADMIN`, `AGENTE` |
+| GET | `/categorias` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| GET | `/categorias/:id` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| POST | `/categorias` | `ADMIN` |
+| PATCH | `/categorias/:id` | `ADMIN` |
+| DELETE | `/categorias/:id` | `ADMIN` |
+| GET | `/metricas` | `ADMIN`, `AGENTE` |
+| POST | `/tickets` | `ADMIN`, `EMPLEADO` |
+| GET | `/tickets` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| GET | `/tickets/mis` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| GET | `/tickets/:id` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| PATCH | `/tickets/:id/estado` | `ADMIN`, `AGENTE` |
+| PATCH | `/tickets/:id/asignar` | `ADMIN`, `AGENTE` |
+| GET | `/notificaciones` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| PATCH | `/notificaciones/:id/leida` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+| POST | `/tickets/:ticketId/comentarios` | `EMPLEADO`, `AGENTE` |
+| GET | `/tickets/:ticketId/comentarios` | `ADMIN`, `AGENTE`, `EMPLEADO` |
+
+Notas de visibilidad: en `GET /tickets` y `GET /tickets/:id` un `EMPLEADO` solo
+ve sus propios tickets; `ADMIN` y `AGENTE` ven todos. Cada usuario solo puede
+consultar y marcar como leídas sus propias notificaciones.
+
 ## Canal de notificaciones
 
 Elegimos **correo electrónico (Nodemailer)** como canal de notificaciones porque

@@ -26,35 +26,37 @@ export class UsuariosController {
 
   @Post()
   @Roles('ADMIN')
-  @ApiOperation({ summary: 'Crear un usuario' })
+  @ApiOperation({ summary: 'Crear un usuario (solo ADMIN)' })
   create(@Body() dto: CreateUsuarioDto) {
     return this.usuariosService.create(dto);
   }
 
   @Get()
   @Roles('ADMIN', 'AGENTE')
-  @ApiOperation({ summary: 'Listar todos los usuarios' })
+  @ApiOperation({ summary: 'Listar todos los usuarios (ADMIN, AGENTE)' })
   findAll() {
     return this.usuariosService.findAll();
   }
 
   @Get('me')
   @Roles('ADMIN', 'AGENTE', 'EMPLEADO')
-  @ApiOperation({ summary: 'Consultar mi perfil' })
+  @ApiOperation({
+    summary: 'Consultar mi perfil (ADMIN, AGENTE, EMPLEADO)',
+  })
   findMe(@CurrentUser() usuario: { id: string }) {
     return this.usuariosService.findOne(usuario.id);
   }
 
   @Get(':id')
   @Roles('ADMIN', 'AGENTE')
-  @ApiOperation({ summary: 'Obtener un usuario por id' })
+  @ApiOperation({ summary: 'Obtener un usuario por id (ADMIN, AGENTE)' })
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.usuariosService.findOne(id);
   }
 
   @Get('rol/:rol')
   @Roles('ADMIN', 'AGENTE')
-  @ApiOperation({ summary: 'Listar usuarios por rol (ADMIN o AGENTE)' })
+  @ApiOperation({ summary: 'Listar usuarios por rol (ADMIN, AGENTE)' })
   findByRol(@Param('rol', new ParseEnumPipe(RolUsuario)) rol: RolUsuario) {
     return this.usuariosService.findByRol(rol);
   }

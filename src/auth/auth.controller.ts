@@ -10,13 +10,13 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  @ApiOperation({ summary: 'Registrarse (crea un EMPLEADO)' })
+  @ApiOperation({ summary: 'Registrarse (público; crea un EMPLEADO)' })
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
   @Post('login')
-  @ApiOperation({ summary: 'Iniciar sesión y obtener token' })
+  @ApiOperation({ summary: 'Iniciar sesión y obtener token (público)' })
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }

@@ -22,13 +22,17 @@ export class NotificacionesController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Listar mis notificaciones' })
+  @ApiOperation({
+    summary: 'Listar mis notificaciones (ADMIN, AGENTE, EMPLEADO)',
+  })
   listar(@CurrentUser() user: { id: string }) {
     return this.notificacionesService.listarMias(user.id);
   }
 
   @Patch(':id/leida')
-  @ApiOperation({ summary: 'Marcar una notificación como leída' })
+  @ApiOperation({
+    summary: 'Marcar una notificación como leída (ADMIN, AGENTE, EMPLEADO)',
+  })
   marcarLeida(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: { id: string },

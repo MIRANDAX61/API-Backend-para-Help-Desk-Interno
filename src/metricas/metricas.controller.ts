@@ -14,7 +14,9 @@ export class MetricasController {
 
   @Get()
   @Roles('ADMIN', 'AGENTE')
-  @ApiOperation({ summary: 'Resumen de métricas del Help Desk (ADMIN/AGENTE)' })
+  @ApiOperation({
+    summary: 'Resumen de métricas del Help Desk (ADMIN, AGENTE)',
+  })
   obtener() {
     return this.metricasService.obtenerResumen();
   }
