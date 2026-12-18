@@ -57,6 +57,31 @@ Cada módulo tendrá su propio:
 - Controller
 - Service
 
+## Formato de errores
+
+Todos los errores de la API devuelven la misma estructura JSON (filtro global
+`AllExceptionsFilter`):
+
+```json
+{
+  "statusCode": 404,
+  "error": "Not Found",
+  "message": "Ticket no encontrado",
+  "path": "/tickets/123",
+  "timestamp": "2026-12-18T00:00:00.000Z"
+}
+```
+
+- `message` siempre es un string; los mensajes de validación se unen con `; `.
+- Los errores 5xx devuelven un mensaje genérico (`Error interno del servidor`).
+  Las trazas y los detalles de Prisma/PostgreSQL solo se registran en el log del
+  servidor, nunca en la respuesta.
+- Los mensajes 4xx que parezcan detalles internos se reemplazan por uno genérico.
+- El interceptor global `SanitizeResponseInterceptor` elimina campos sensibles
+  como `password`, `passwordHash`, `password_hash`, `secret` o `apiKey` de todas
+  las respuestas (incluidas las anidadas). `access_token` se conserva porque es
+  la respuesta esperada del login.
+
 ## Canal de notificaciones
 
 Elegimos **correo electrónico (Nodemailer)** como canal de notificaciones porque
