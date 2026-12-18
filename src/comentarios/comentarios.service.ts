@@ -24,12 +24,16 @@ export class ComentariosService {
       include: this.include,
     });
 
-    if (ticket.creadorId !== autorId) {
+    const interesados = new Set<string>([ticket.creadorId]);
+    if (ticket.agenteId) interesados.add(ticket.agenteId);
+    interesados.delete(autorId);
+
+    for (const usuarioId of interesados) {
       await this.notificaciones.crear({
-        usuarioId: ticket.creadorId,
+        usuarioId,
         ticketId,
         tipo: 'NUEVO_COMENTARIO',
-        mensaje: `Hay un nuevo comentario en tu ticket "${ticket.titulo}".`,
+        mensaje: `Hay un nuevo comentario en el ticket "${ticket.titulo}".`,
       });
     }
 
